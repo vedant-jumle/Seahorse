@@ -19,10 +19,14 @@ JUDGE=${JUDGE:?set JUDGE}
 REPO=${REPO:-/scratch/$USER/Seahorse}
 WORKERS=${WORKERS:-16}
 
-module load 2025
-module load miniconda3
-eval "$(conda shell.bash hook)"
-conda activate seahorse
+if [ -n "${ENV_SH:-}" ]; then   # another cluster (slurm/daic_env.sh)
+  source "$ENV_SH"
+else
+  module load 2025
+  module load miniconda3
+  eval "$(conda shell.bash hook)"
+  conda activate seahorse
+fi
 export PYTHONUNBUFFERED=1
 cd "$REPO"
 mkdir -p "$RUN/panel"

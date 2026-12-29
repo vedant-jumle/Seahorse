@@ -3,15 +3,16 @@
 # add8 / add8pool / add9 (parallel) -> original judge + gpt-oss -> Gemma-4 -> analyze. All GPU jobs on gpu-a100:
 # fp32 7-9B does not fit a 32 GB V100. From the repo on DelftBlue:
 #   REPO=$PWD bash experiments/dream_bind/submit_add10.sh [RUN_ROOT]      # PARTS="qwen25_7b llama31_8b qwen35_9b"
+# DAIC: ENV_SH, GPU_ARGS, CPU_ARGS, RUNS, LOGS override the DelftBlue defaults (slurm/daic_env.sh).
 set -euo pipefail
 
 export REPO=${REPO:-$PWD}
 cd "$REPO"
-RUN=${1:-/scratch/$USER/seahorse_runs/dream_bind_add10_$(date +%Y%m%d_%H%M)}
+RUN=${1:-${RUNS:-/scratch/$USER/seahorse_runs}/dream_bind_add10_$(date +%Y%m%d_%H%M)}
 PARTS=${PARTS:-qwen25_7b llama31_8b qwen35_9b}
-mkdir -p "$RUN" "/scratch/$USER/logs"
-A100="--partition=gpu-a100 --cpus-per-task=4 --mem-per-cpu=7900M --gpus-per-task=1"
-CPU="--partition=compute-p1 --cpus-per-task=2 --mem-per-cpu=3G"
+mkdir -p "$RUN" "${LOGS:-/scratch/$USER/logs}"
+A100=${GPU_ARGS:-"--partition=gpu-a100 --cpus-per-task=4 --mem-per-cpu=7900M --gpus-per-task=1"}
+CPU=${CPU_ARGS:-"--partition=compute-p1 --cpus-per-task=2 --mem-per-cpu=3G"}
 GPU=slurm/dream_bind.slurm
 PANEL=slurm/dream_bind_panel.slurm
 ANA=slurm/dream_bind_cpu.slurm

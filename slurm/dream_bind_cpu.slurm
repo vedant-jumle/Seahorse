@@ -17,12 +17,16 @@ MODEL=${MODEL:?set MODEL}
 OUTS=${OUTS:-${OUT:?set OUT or OUTS}}
 REPO=${REPO:-/scratch/$USER/Seahorse}
 
-module load 2025
-module load miniconda3
-eval "$(conda shell.bash hook)"
-conda activate seahorse
-export HF_HOME=/scratch/$USER/hf_cache
-export HF_HUB_OFFLINE=1
+if [ -n "${ENV_SH:-}" ]; then   # another cluster (slurm/daic_env.sh)
+  source "$ENV_SH"
+else
+  module load 2025
+  module load miniconda3
+  eval "$(conda shell.bash hook)"
+  conda activate seahorse
+  export HF_HOME=/scratch/$USER/hf_cache
+  export HF_HUB_OFFLINE=1
+fi
 export PYTHONUNBUFFERED=1
 cd "$REPO"
 echo "dream_bind analyze MODEL=$MODEL OUTS=$OUTS commit=$(git log -1 --oneline) node=$(hostname) job=$SLURM_JOB_ID"

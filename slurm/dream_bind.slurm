@@ -26,14 +26,18 @@ if [ -z "${SPECS:-}" ]; then
 fi
 REPO=${REPO:-/scratch/$USER/Seahorse}
 
-module load 2025
-module load miniconda3
-eval "$(conda shell.bash hook)"
-conda activate seahorse
-module load cuda/12.9 2>/dev/null || true
-
-export HF_HOME=/scratch/$USER/hf_cache
-export HF_HUB_OFFLINE=1
+if [ -n "${ENV_SH:-}" ]; then   # another cluster (slurm/daic_env.sh)
+  source "$ENV_SH"
+else
+  module load 2025
+  module load miniconda3
+  eval "$(conda shell.bash hook)"
+  conda activate seahorse
+  module load cuda/12.9 2>/dev/null || true
+  
+  export HF_HOME=/scratch/$USER/hf_cache
+  export HF_HUB_OFFLINE=1
+fi
 export PYTHONUNBUFFERED=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less fragmentation on the 10 GB slice
 

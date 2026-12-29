@@ -6,7 +6,7 @@
 # where every backend timed out). Copied to local disk with only the CUDA 12 backend (CUDA 13 has no Volta
 # support, so trying it first only costs a watchdog window on the V100s), discovery found the GPU on the first
 # try (check job 1200411: library=CUDA, compute 7.0). The copy takes about 30 s (1.3 GB). Models stay on /scratch.
-OLLAMA_SRC=/scratch/$USER/ollama
+OLLAMA_SRC=${OLLAMA_SRC:-/scratch/$USER/ollama}
 OLLAMA_LOCAL=${TMPDIR:-/tmp}/ollama_local_${SLURM_JOB_ID:-$$}
 mkdir -p "$OLLAMA_LOCAL/bin" "$OLLAMA_LOCAL/lib/ollama"
 cp "$OLLAMA_SRC/bin/ollama" "$OLLAMA_LOCAL/bin/"

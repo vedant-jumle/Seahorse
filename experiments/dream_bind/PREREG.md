@@ -1723,3 +1723,11 @@ tags (`gpt-oss:latest`, `gemma4:12b`) pulled again; the earlier digests were not
 be ruled out.
 
 **Run.** `submit_add10.sh`: per model, smoke (`--tiny`, all new paths, fit check) → stage jobs → judges → analyze.
+
+**Addendum 10, note of 2026-12-29 (cluster change, written before any job produced output).** The DelftBlue jobs had
+not started (A100 queue), so wave 1 moves to DAIC, model by model, only after that model's DAIC smoke passes; no model
+is run on both. All DAIC GPU jobs use the RTX PRO 6000 (96 GB, Blackwell). Versions as on DelftBlue (transformers
+5.18.0, tokenizers 0.23.3, same pins), except torch 2.7.1+cu128 instead of 2.6.0+cu126 (2.6 has no Blackwell kernels)
+and Python 3.11.15 instead of 3.11.18. The paper's earlier models ran on torch 2.6, so small numeric differences across
+model sizes are possible; the identity checks and tolerances are unchanged. Judges: Ollama 0.40.13, same model tags.
+Rules, conditions, items and seeds are unchanged.
