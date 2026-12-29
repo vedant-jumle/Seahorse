@@ -3,7 +3,7 @@
 # add8 / add8pool / add9 (parallel) -> original judge + gpt-oss -> Gemma-4 -> analyze. All GPU jobs on gpu-a100:
 # fp32 7-9B does not fit a 32 GB V100. From the repo on DelftBlue:
 #   REPO=$PWD bash experiments/dream_bind/submit_add10.sh [RUN_ROOT]      # PARTS="qwen25_7b llama31_8b qwen35_9b"
-# DAIC: ENV_SH, GPU_ARGS, CPU_ARGS, RUNS, LOGS override the DelftBlue defaults (slurm/daic_env.sh).
+# DAIC: ENV_SH, GPU_ARGS, CPU_ARGS, RUNS, LOGS, MAX_GB override the DelftBlue defaults (slurm/daic_env.sh).
 set -euo pipefail
 
 export REPO=${REPO:-$PWD}
@@ -24,7 +24,7 @@ sub() {  # script, name, sbatch args..., then the env as the last argument
 }
 
 chain() {  # model, stage-0 stages, time factor (1 = full-attention 7-8B; 2 = hybrid 9B)
-  local M=$1 S0=$2 F=$3 L="--max-reserved-gb 75" S=$RUN/smoke
+  local M=$1 S0=$2 F=$3 L="--max-reserved-gb ${MAX_GB:-75}" S=$RUN/smoke
   local sm s0 pr tx c1 c2 c3 j pa pb an
   sm=$(sub $GPU a10_${M}_smoke $A100 --time=0$((F+1)):00:00 "MODEL=$M,SPECS=$S0|$S/$M|--tiny $L;probe|$S/$M|--tiny --probe-set add8 $L;gen|$S/$M|--tiny --gen-set text $L;collide|$S/$M|--tiny --collide-set add8 $L;collide|$S/${M}_pp|--tiny --collide-set add8pool $L;collide|$S/${M}_g9|--tiny --collide-set add9 $L;analyze|$S/${M}_g9|")
   local d="--dependency=afterok:$sm --kill-on-invalid-dep=yes"

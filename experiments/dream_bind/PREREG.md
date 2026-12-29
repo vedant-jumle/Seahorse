@@ -1726,8 +1726,8 @@ be ruled out.
 
 **Addendum 10, note of 2026-12-29 (cluster change, written before any job produced output).** The DelftBlue jobs had
 not started (A100 queue), so wave 1 moves to DAIC, model by model, only after that model's DAIC smoke passes; no model
-is run on both. All DAIC GPU jobs use the RTX PRO 6000 (96 GB, Blackwell). Versions as on DelftBlue (transformers
-5.18.0, tokenizers 0.23.3, same pins), except torch 2.7.1+cu128 instead of 2.6.0+cu126 (2.6 has no Blackwell kernels)
+is run on both. All DAIC GPU jobs use the A40 (48 GB; the RTX PRO 6000s were full). The smoke's fit limit is 44 GB instead of 75. Versions as on DelftBlue (transformers
+5.18.0, tokenizers 0.23.3, same pins), except torch 2.7.1+cu128 instead of 2.6.0+cu126 (the shared image's build)
 and Python 3.11.13 instead of 3.11.18: jobs run in the cluster's Apptainer image reformir_cu128.sif (read-only), with
 the pinned packages mounted over it (slurm/daic_env.sh). Nodes gpu46 (ECC errors) and cor1 (V100) are excluded. The paper's earlier models ran on torch 2.6, so small numeric differences across
 model sizes are possible; the identity checks and tolerances are unchanged. Judges: Ollama 0.40.13, same model tags.
