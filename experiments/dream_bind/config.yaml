@@ -6,7 +6,7 @@ bench: data/bench_v1
 items: experiments/core_v1/items.yaml      # the 12 core_v1 facts (validated by core_v1's loader)
 
 models:
-  qwen35_2b:
+  qwen35_2b: &m_2b
     model: Qwen/Qwen3.5-2B
     n_blocks: 24          # full attention at 3, 7, 11, 15, 19, 23; Gated DeltaNet elsewhere
     thinking_template: true   # enable_thinking=False forced; the template tail is asserted
@@ -110,7 +110,7 @@ models:
       swap_name: R-swap-min-state
       check: R-full-state
       told: R-min-kv6
-  qwen25_15b:
+  qwen25_15b: &m_q25
     model: Qwen/Qwen2.5-1.5B-Instruct
     n_blocks: 28          # full attention everywhere
     thinking_template: false
@@ -175,7 +175,7 @@ models:
       check: R-full
       told: R-min
   # PREREG addendum 7 (E): the second family. fp32 on gpu-v100; eager attention (knockout); 28 blocks like Qwen2.5.
-  llama32_3b:
+  llama32_3b: &m_ll
     model: meta-llama/Llama-3.2-3B-Instruct
     n_blocks: 28
     thinking_template: false
@@ -210,15 +210,15 @@ models:
     collide_conds_add9: *c9
     gen_conds_refusal8: *r8
     gen_conds_comply: *cp8
-  # PREREG addendum 7 (F): teacher-forced probe only; fp32 on a full A100 (never fp16 on a V100)
+  # PREREG addendum 10 (bigger models): the same condition sets as the small model of the same family, via YAML merge.
+  qwen25_7b: {<<: *m_q25, model: Qwen/Qwen2.5-7B-Instruct}
+  llama31_8b: {<<: *m_ll, model: meta-llama/Llama-3.1-8B-Instruct, n_blocks: 32}
+  # addendum 7 (F) ran the 9B teacher-forced only; addendum 10 adds generation (the 2B's conditions). fp32 on a full A100.
   qwen35_9b:
+    <<: *m_2b
     model: Qwen/Qwen3.5-9B
     n_blocks: 32
-    thinking_template: true
-    text_only: true
-    eager: false
-    stages: [probe, analyze]
-    probe_conds: [nomem, ctx, R-full-state, R-min-state, R-min-kv6, R-state-only, R-state-only-rec, R-state-only-conv]
+    stages: [patch, gen, judge, analyze, collide, probe]
 
 dtype: fp32               # both models (Qwen2.5: RTX 4060 locally; Qwen3.5-2B: A100 MIG 10 GB slice)
 band: 5                   # bands and knockout windows: 5 consecutive blocks

@@ -1680,3 +1680,46 @@ members, prompts and random streams; the TF table bootstraps over members.
 - **Knockout is on Qwen2.5 only.** On Qwen3.5-2B, patching carries the read-out alone, and a mismatch
   between the models is a finding, not an error.
 - **Different hardware for the two models** (above). Both run in fp32.
+
+---
+
+## Addendum 10: the same experiments on bigger models (2026-12-29)
+
+*Written and committed before any addendum-10 job ran.*
+
+**Question.** Do the paper's main results, obtained at 1.5–3B, hold at 7–9B?
+
+**Models.** Qwen/Qwen2.5-7B-Instruct (`qwen25_7b`), meta-llama/Llama-3.1-8B-Instruct (`llama31_8b`), Qwen/Qwen3.5-9B with
+generation (`qwen35_9b`). Each takes the condition sets of the small model of its family (config YAML merge); items,
+prompts, seeds, sampler, judges and statistics are unchanged. fp32 on gpu-a100 (80 GB).
+
+**Already seen (not blind).** The 9B was probed teacher-forced in addendum 7: the attention entries carry the value, and
+the state-only recognition rule failed. Its generation has never been run. Nothing has been run on the other two models
+with these memories.
+
+**Stages.** Stage 0 (patch; knockout on the two full-attention models); probe (`--probe-set add8`); generation
+`--gen-set text` (2-position slice, full slice, same tokens as text, in context, none); collide `add8`, `add8pool`,
+`add9`; original judge, gpt-oss and Gemma-4; analyze.
+
+**Rules: unchanged, decided separately on each new model, by the code that decided them before.**
+
+| Claim in the paper | Rule (where defined) |
+|---|---|
+| The value is read from its own position, not the subject | stage-0 verdict (main text above) |
+| 2-position slice beats the same tokens as text | slice − text clean use, CI > 0 (addenda 5, 7) |
+| Recurrent state recognises, attention entries choose (9B) | addendum 7 probe rules; addendum 8 two-choice |
+| Separately stored facts swap | separate − joint partner confusion, CI > 0 (addenda 5, 7, 8) |
+| Storing as the second fact cuts the swaps | addendum 8 tag rules |
+| Storage order works for 3, not 5 | addendum 9 rules, N = 3 and N = 5 |
+
+A rule that fails on a bigger model is reported as failing; the small-model results stand as reported for those models.
+
+**Not run here:** refusal / told / comply arms (no directions stage), generation on the 52 pool facts, binding-ID repair,
+G-key retrieval, prefix / analytic stages, knockout on the 9B.
+
+**Infrastructure changes.** DelftBlue's scratch cleanup removed the conda environment, the judge weights and some model
+caches; they were rebuilt / re-downloaded (torch 2.6, transformers 5.18.0 as before). Ollama judge weights are the same
+tags (`gpt-oss:latest`, `gemma4:12b`) pulled again; the earlier digests were not recorded, so a silent tag update cannot
+be ruled out.
+
+**Run.** `submit_add10.sh`: per model, smoke (`--tiny`, all new paths, fit check) → stage jobs → judges → analyze.

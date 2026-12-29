@@ -77,7 +77,7 @@ def log(msg):
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--stage", nargs="+", required=True, choices=["patch", "knockout", "prefix", "analytic", "gen", "collide", "idrepair", "gkey", "probe", "directions", "judge", "analyze", "report"])
-    p.add_argument("--model", required=True, choices=["qwen35_2b", "qwen25_15b", "llama32_3b", "qwen35_9b"])
+    p.add_argument("--model", required=True, choices=["qwen35_2b", "qwen25_15b", "llama32_3b", "qwen35_9b", "qwen25_7b", "llama31_8b"])
     p.add_argument("--out", required=True, help="the model's run dir, e.g. <run>/qwen25_15b")
     p.add_argument("--config", default=str(HERE / "config.yaml"))
     p.add_argument("--tiny", action="store_true", help="2 items (smoke)")
